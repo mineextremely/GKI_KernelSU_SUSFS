@@ -108,6 +108,34 @@ on:
         description: "Android 16 - 6.12"
         type: boolean
         default: false
+
+      # ==================== 子版本过滤（留空或 all = 构建该分支全部版本） ====================
+      # 用法：all / lts（仅 X/LTS）/ 逗号分隔，如 lts,127,2025-09
+      a12_5_10_sublevels:
+        description: "Android 12 / 5.10 子版本：all | lts | 如 lts,127,2025-09"
+        required: false
+        type: string
+        default: "all"
+      a13_5_15_sublevels:
+        description: "Android 13 / 5.15 子版本：all | lts | 如 lts,127,2025-09"
+        required: false
+        type: string
+        default: "all"
+      a14_6_1_sublevels:
+        description: "Android 14 / 6.1 子版本：all | lts | 如 lts,127,2025-09"
+        required: false
+        type: string
+        default: "all"
+      a15_6_6_sublevels:
+        description: "Android 15 / 6.6 子版本：all | lts | 如 lts,127,2025-09"
+        required: false
+        type: string
+        default: "all"
+      a16_6_12_sublevels:
+        description: "Android 16 / 6.12 子版本：all | lts | 如 lts,127,2025-09"
+        required: false
+        type: string
+        default: "all"
       use_zram:
         description: "启用 ZRAM 增强算法"
         type: boolean
@@ -153,6 +181,7 @@ jobs:
       kernelsu_variant: ${{ inputs.kernelsu_variant }}
       version: ${{ inputs.version }}
       build_time: ${{ inputs.build_time || '' }}
+      sublevel_filter: ${{ inputs.a12_5_10_sublevels || 'all' }}
       use_zram: ${{ inputs.use_zram }}
       use_bbg: ${{ inputs.use_bbg }}
       use_kpm: ${{ inputs.use_kpm }}
@@ -175,6 +204,7 @@ jobs:
       kernelsu_variant: ${{ inputs.kernelsu_variant }}
       version: ${{ inputs.version }}
       build_time: ${{ inputs.build_time || '' }}
+      sublevel_filter: ${{ inputs.a13_5_15_sublevels || 'all' }}
       use_zram: ${{ inputs.use_zram }}
       use_bbg: ${{ inputs.use_bbg }}
       use_kpm: ${{ inputs.use_kpm }}
@@ -197,6 +227,7 @@ jobs:
       kernelsu_variant: ${{ inputs.kernelsu_variant }}
       version: ${{ inputs.version }}
       build_time: ${{ inputs.build_time || '' }}
+      sublevel_filter: ${{ inputs.a14_6_1_sublevels || 'all' }}
       use_zram: ${{ inputs.use_zram }}
       use_bbg: ${{ inputs.use_bbg }}
       use_kpm: ${{ inputs.use_kpm }}
@@ -219,6 +250,7 @@ jobs:
       kernelsu_variant: ${{ inputs.kernelsu_variant }}
       version: ${{ inputs.version }}
       build_time: ${{ inputs.build_time || '' }}
+      sublevel_filter: ${{ inputs.a15_6_6_sublevels || 'all' }}
       use_zram: ${{ inputs.use_zram }}
       use_bbg: ${{ inputs.use_bbg }}
       use_kpm: ${{ inputs.use_kpm }}
@@ -241,6 +273,7 @@ jobs:
       kernelsu_variant: ${{ inputs.kernelsu_variant }}
       version: ${{ inputs.version }}
       build_time: ${{ inputs.build_time || '' }}
+      sublevel_filter: ${{ inputs.a16_6_12_sublevels || 'all' }}
       use_zram: ${{ inputs.use_zram }}
       use_bbg: ${{ inputs.use_bbg }}
       use_kpm: ${{ inputs.use_kpm }}

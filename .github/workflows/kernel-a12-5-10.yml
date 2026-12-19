@@ -104,6 +104,11 @@ on:
         required: false
         type: boolean
         default: false
+      sublevel_filter:
+        description: "子版本过滤：all（全部）| lts（仅 X/LTS）| 逗号分隔子版本号或补丁月份，如 lts,127,2025-09"
+        required: false
+        type: string
+        default: "all"
   workflow_call:
     inputs:
       kernelsu_variant:
@@ -157,6 +162,11 @@ on:
         required: false
         type: boolean
         default: false
+      sublevel_filter:
+        description: "子版本过滤（由 main.yml 传入）：all | lts | 逗号分隔子版本号或补丁月份"
+        required: false
+        type: string
+        default: "all"
       called_from_main:
         description: "是否从 main.yml 调用（内部使用）"
         required: false
@@ -169,78 +179,28 @@ on:
         default: false
 
 jobs:
+  prepare-matrix:
+    name: "计算构建矩阵"
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      count: ${{ steps.plan.outputs.count }}
+    steps:
+      - name: 检出代码仓库
+        uses: actions/checkout@v7
+      - name: 过滤子版本
+        id: plan
+        env:
+          TARGET: android12-5.10
+          FILTER: ${{ inputs.sublevel_filter || 'all' }}
+        run: python3 scripts/build_matrix.py "$TARGET" "$FILTER" >> "$GITHUB_OUTPUT"
+
   build-kernels-a12-5-10:
     name: "5.10.${{ matrix.sub_level }}-${{ matrix.os_patch_level }}"
+    needs: prepare-matrix
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - sub_level: "66"
-            os_patch_level: "2022-01"
-            revision: "r11"
-          - sub_level: "81"
-            os_patch_level: "2022-03"
-            revision: "r11"
-          - sub_level: "101"
-            os_patch_level: "2022-04"
-            revision: "r28"
-          - sub_level: "110"
-            os_patch_level: "2022-07"
-            revision: "r1"
-          - sub_level: "117"
-            os_patch_level: "2022-09"
-            revision: "r1"
-          - sub_level: "136"
-            os_patch_level: "2022-11"
-            revision: "r15"
-          - sub_level: "149"
-            os_patch_level: "2023-01"
-            revision: "r1"
-          - sub_level: "160"
-            os_patch_level: "2023-03"
-            revision: "r1"
-          - sub_level: "168"
-            os_patch_level: "2023-04"
-            revision: "r9"
-          - sub_level: "177"
-            os_patch_level: "2023-07"
-            revision: "r3"
-          - sub_level: "185"
-            os_patch_level: "2023-09"
-            revision: "r1"
-          - sub_level: "198"
-            os_patch_level: "2024-01"
-            revision: "r17"
-          - sub_level: "205"
-            os_patch_level: "2024-03"
-            revision: "r1"
-          - sub_level: "209"
-            os_patch_level: "2024-05"
-            revision: "r13"
-          - sub_level: "218"
-            os_patch_level: "2024-08"
-            revision: "r14"
-          - sub_level: "226"
-            os_patch_level: "2024-11"
-            revision: "r8"
-          - sub_level: "233"
-            os_patch_level: "2025-02"
-            revision: "r1"
-          - sub_level: "236"
-            os_patch_level: "2025-05"
-            revision: "r1"
-          - sub_level: "237"
-            os_patch_level: "2025-06"
-            revision: "r1"
-          - sub_level: "240"
-            os_patch_level: "2025-09"
-            revision: "r1"
-          - sub_level: "246"
-            os_patch_level: "2025-12"
-            revision: "r1"
-          - sub_level: "X"
-            os_patch_level: "lts"
-            revision: "r1"
+      matrix: ${{ fromJSON(needs.prepare-matrix.outputs.matrix) }}
     uses: ./.github/workflows/build.yml
     secrets: inherit
     with:
@@ -269,6 +229,7 @@ jobs:
 
   # 仅在直接触发时运行，从 main.yml 调用时跳过
   get-ksu-manager:
+    needs: prepare-matrix
     if: ${{ !inputs.called_from_main }}
     uses: ./.github/workflows/get-manager.yml
     secrets: inherit
